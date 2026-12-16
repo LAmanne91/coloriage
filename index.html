@@ -30,7 +30,7 @@ body[data-theme="2"]{--bg1:#6b4423;--bg2:#4e3018;--card:#27382f;--cardBorder:#d7
  box-shadow:0 2px 6px #0008,0 0 0 1.5px #3b2f5c;background:var(--cur)}
 #cursor.snap{transition:left .26s cubic-bezier(.2,.8,.2,1)}
 #swatches{display:none;justify-content:space-around;align-items:center}
-.sw{width:30px;height:30px;border-radius:50%;position:relative}
+.sw{width:30px;height:30px;border-radius:50%;position:relative;cursor:pointer}
 .sw.sel::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2.5px solid var(--iconSel)}
 #bubble{position:fixed;width:64px;height:64px;border-radius:50%;border:4px solid #fff;box-shadow:0 3px 8px #0006;display:none;pointer-events:none;z-index:5;margin:-32px 0 0 -32px}
 #sheet{flex:1;min-height:0;position:relative;background:var(--card);border:var(--bw) solid var(--cardBorder);border-radius:var(--radius);overflow:hidden}
@@ -106,7 +106,67 @@ const DEF = { sizes: [12, 20, 34, 26, 30], buttons: [false, false, false, false,
 let cfg = Object.assign({}, DEF, JSON.parse(localStorage.getItem('col_cfg') || '{}'));
 const save = () => localStorage.setItem('col_cfg', JSON.stringify(cfg));
 
-/* ---------- connexion au téléphone récepteur (ntfy) ---------- */
+/* ---------- gestion du flash LED (torche) ---------- */
+let torchTrack = null, flashRunId = 0;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function getTorchTrack() {
+  if (torchTrack && torchTrack.readyState === 'live') return torchTrack;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return null;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' } }
+    });
+    const track = stream.getVideoTracks()[0];
+    const caps = track.getCapabilities ? track.getCapabilities() : {};
+    if (!caps.torch) {
+      track.stop();
+      return null;
+    }
+    torchTrack = track;
+    return torchTrack;
+  } catch (_) {
+    return null;
+  }
+}
+
+async function setTorch(on) {
+  const track = await getTorchTrack();
+  if (!track) return false;
+  try {
+    await track.applyConstraints({ advanced: [{ torch: on }] });
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+// k = 1: Rouge (1 court), 2: Jaune (2 courts), 3: Vert (3 courts), 4: Bleu (1 long), 5: Violet (2 longs)
+async function flashCode(k) {
+  const id = ++flashRunId;
+  const patterns = {
+    1: [220],                // Rouge : 1 court
+    2: [220, 220],           // Jaune : 2 courts
+    3: [220, 220, 220],      // Vert  : 3 courts
+    4: [750],                // Bleu  : 1 long
+    5: [750, 750]            // Violet: 2 longs
+  };
+  const seq = patterns[k] || [];
+  if (!seq.length) return;
+
+  await setTorch(false);
+  for (let i = 0; i < seq.length; i++) {
+    if (id !== flashRunId) return;
+    const ok = await setTorch(true);
+    if (!ok) break;
+    await sleep(seq[i]);
+    if (id !== flashRunId) { await setTorch(false); return; }
+    await setTorch(false);
+    if (i < seq.length - 1) await sleep(220);
+  }
+}
+
+/* ---------- connexion optionnelle au téléphone récepteur (ntfy) ---------- */
 let conn = JSON.parse(localStorage.getItem('col_conn') || 'null');
 (function parseHash() {
   const h = location.hash.slice(1); if (!h) return;
@@ -116,7 +176,12 @@ let conn = JSON.parse(localStorage.getItem('col_conn') || 'null');
   localStorage.setItem('col_conn', JSON.stringify(conn));
   history.replaceState(null, '', location.pathname + location.search);
 })();
+
 function send(k) { // k = 1..5 : Rouge, Jaune, Vert, Bleu, Violet
+  // 1. Allumage du flash selon le code couleur
+  flashCode(k);
+
+  // 2. Envoi réseau optionnel si un code est configuré
   if (!conn || !conn.code) return;
   fetch(conn.server + '/col-' + conn.code, { method: 'POST', body: 'c' + k, keepalive: true })
     .then(r => { $('#dot').style.background = r.ok ? 'transparent' : '#f33'; })
@@ -188,19 +253,19 @@ const DR = [
 /* ---------- rendu du dessin ---------- */
 function drawStroke(g, s) {
   g.globalAlpha = s.a;
-  if (s.k === 'spray') {
-    g.fillStyle = s.col; g.beginPath(); const r = s.w / 2;
-    for (let i = 0; i < s.d.length; i += 2) { g.moveTo(s.d[i] + r, s.d[i + 1]); g.arc(s.d[i], s.d[i + 1], r, 0, 6.2832); }
-    g.fill();
-  } else {
-    g.strokeStyle = s.col; g.lineWidth = s.w; g.lineCap = 'round'; g.lineJoin = 'round';
-    const p = s.d; g.beginPath(); g.moveTo(p[0], p[1]);
-    if (p.length <= 2) g.lineTo(p[0] + .01, p[1]);
-    else { for (let i = 2; i < p.length - 2; i += 2) g.quadraticCurveTo(p[i], p[i + 1], (p[i] + p[i + 2]) / 2, (p[i + 1] + p[i + 3]) / 2); g.lineTo(p[p.length - 2], p[p.length - 1]); }
-    g.stroke();
+  g.strokeStyle = s.col; g.lineWidth = s.w; g.lineCap = 'round'; g.lineJoin = 'round';
+  const p = s.d; g.beginPath(); g.moveTo(p[0], p[1]);
+  if (p.length <= 2) g.lineTo(p[0] + .01, p[1]);
+  else {
+    for (let i = 2; i < p.length - 2; i += 2) {
+      g.quadraticCurveTo(p[i], p[i + 1], (p[i] + p[i + 2]) / 2, (p[i + 1] + p[i + 3]) / 2);
+    }
+    g.lineTo(p[p.length - 2], p[p.length - 1]);
   }
+  g.stroke();
   g.globalAlpha = 1;
 }
+
 function drawCaps(g, list, o) {
   g.lineCap = 'round'; g.lineJoin = 'round';
   for (const pass of [0, 1]) {
@@ -211,11 +276,16 @@ function drawCaps(g, list, o) {
     }
   }
 }
+
 function drawParts(g, d, o) {
   for (const pt of d.parts) {
     if (pt.caps) { drawCaps(g, pt.caps, o); continue; }
     g.fillStyle = o.fill; g.fill(pt.p);
-    if (pt.e >= 0 && o.strokes) { g.save(); g.clip(pt.p); for (const s of o.strokes) if (s.t === -1 || s.t === pt.e) drawStroke(g, s); g.restore(); }
+    if (pt.e >= 0 && o.strokes) {
+      g.save(); g.clip(pt.p);
+      for (const s of o.strokes) if (s.t === -1 || s.t === pt.e) drawStroke(g, s);
+      g.restore();
+    }
     g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = o.line;
     g.lineWidth = pt.e >= 0 ? o.thick : o.thin; g.stroke(pt.p);
     if (pt.detail) { g.lineWidth = o.thin; g.stroke(pt.detail); }
@@ -230,10 +300,8 @@ let W = 0, H = 0, dpr = 1;
 let tool = 0, hue = 0, page = cfg.page <= 4 ? cfg.page : 0, photo = null;
 let zoomIdx = -1, zoomed = false, zoomT = 0, zid = 0;
 let s0 = 1, tx0 = 0, ty0 = 0, s1 = 1, tx1 = 0, ty1 = 0, cs = 1, tx = 0, ty = 0;
-const pageS = [[], [], [], [], []], blank = [], photoS = [];
-const isFree = () => tool === 4 || page === 5;
-const curList = () => isFree() ? (page === 5 ? photoS : blank) : pageS[page];
-const cssv = n => getComputedStyle(document.body).getPropertyValue(n).trim();
+const pageS = [[], [], [], [], []], photoS = [];
+const curList = () => page === 5 ? photoS : pageS[page];
 let TH = {};
 function readTheme() {
   const t = cfg.theme;
@@ -267,20 +335,23 @@ function unzoom() { zoomed = false; tweenZoom(0); }
 
 function frame() {
   raf = 0; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-  if (isFree()) {
-    if (page === 5 && photo) {
+  if (page === 5) {
+    if (photo) {
       const sc = Math.min(W / photo.width, H / photo.height), w = photo.width * sc, h = photo.height * sc;
       g.drawImage(photo, W / 2 - w / 2, H / 2 - h / 2, w, h);
     }
-    for (const s of curList()) drawStroke(g, s);
+    for (const s of photoS) drawStroke(g, s);
     return;
   }
   const grow = 1 + .5 * zoomT;
   g.save(); g.translate(tx, ty); g.scale(cs, cs);
-  drawParts(g, DR[page], { fill: TH.fill, line: TH.line, thin: 2.4 * grow / cs, thick: 5 * grow / cs, strokes: pageS[page],
-    dim: zoomIdx >= 0 && zoomT > 0, zi: zoomIdx, da: .84 * zoomT, overlay: TH.overlay });
+  drawParts(g, DR[page], {
+    fill: TH.fill, line: TH.line, thin: 2.4 * grow / cs, thick: 5 * grow / cs, strokes: pageS[page],
+    dim: zoomIdx >= 0 && zoomT > 0, zi: zoomIdx, da: .84 * zoomT, overlay: TH.overlay
+  });
   g.restore();
 }
+
 function hitElem(sx, sy) {
   g.save(); g.setTransform(dpr * cs, 0, 0, dpr * cs, dpr * tx, dpr * ty);
   let r = -1;
@@ -288,6 +359,7 @@ function hitElem(sx, sy) {
   for (let k = ps.length - 1; k >= 0; k--) { if (ps[k].caps) continue; if (g.isPointInPath(ps[k].p, sx * dpr, sy * dpr)) { r = ps[k].e; break; } }
   g.restore(); return r;
 }
+
 function resize() {
   dpr = window.devicePixelRatio || 1; const r = cv.getBoundingClientRect(); W = r.width; H = r.height;
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); fit(); dirty();
@@ -304,17 +376,21 @@ function setHue(h) {
   swEl.querySelectorAll('.sw').forEach((e, k) => e.classList.toggle('sel', Math.abs(SW[k] - h) < 20 && nearest(SW, h) === k));
 }
 function snapHue() {
-  if (isFree()) return; let t = null;
-  if (tool === 1 && zoomed && zoomIdx >= 0) t = FORCED[zoomIdx]; else if (tool === 2) t = FORCED[nearest(FORCED, hue)];
+  if (page === 5 || tool === 4) return;
+  let t = null;
+  if (tool === 1 && zoomed && zoomIdx >= 0) t = FORCED[zoomIdx];
+  else if (tool === 2) t = FORCED[nearest(FORCED, hue)];
   if (t == null) return;
   cursor.classList.add('snap'); setHue(t); setTimeout(() => cursor.classList.remove('snap'), 320);
 }
-function maybeSignal() { if (cfg.signal[tool]) send(nearest(SW, hue) + 1); }
+function maybeSignal() {
+  if (cfg.signal[tool]) send(nearest(SW, hue) + 1);
+}
 function updatePicker() {
   const b = cfg.buttons[tool]; rb.style.display = b ? 'none' : 'block'; swEl.style.display = b ? 'flex' : 'none';
   setHue(hue);
 }
-swEl.innerHTML = SW.map((h, i) => `<div class="sw" style="background:${hc(h)}"></div>`).join('');
+swEl.innerHTML = SW.map(h => `<div class="sw" style="background:${hc(h)}"></div>`).join('');
 const hueFromX = x => { const r = rb.getBoundingClientRect(); return Math.max(0, Math.min(1, (x - r.left) / r.width)) * HUEMAX; };
 let rbOn = false;
 function bubbleAt(x) {
@@ -325,9 +401,16 @@ rb.addEventListener('pointerdown', e => { rb.setPointerCapture(e.pointerId); rbO
 rb.addEventListener('pointermove', e => { if (rbOn) { setHue(hueFromX(e.clientX)); bubbleAt(e.clientX); } });
 const rbEnd = () => { if (!rbOn) return; rbOn = false; bubble.style.display = 'none'; snapHue(); maybeSignal(); };
 rb.addEventListener('pointerup', rbEnd); rb.addEventListener('pointercancel', rbEnd);
+
 let swOn = false;
-const swPick = x => { const r = swEl.getBoundingClientRect(); const els = [...swEl.children]; let b = 0, bd = 1e9;
-  els.forEach((e, k) => { const q = e.getBoundingClientRect(), d = Math.abs(x - (q.left + q.width / 2)); if (d < bd) { bd = d; b = k; } }); setHue(SW[b]); };
+const swPick = x => {
+  const els = [...swEl.children]; let b = 0, bd = 1e9;
+  els.forEach((e, k) => {
+    const q = e.getBoundingClientRect(), d = Math.abs(x - (q.left + q.width / 2));
+    if (d < bd) { bd = d; b = k; }
+  });
+  setHue(SW[b]);
+};
 swEl.addEventListener('pointerdown', e => { swEl.setPointerCapture(e.pointerId); swOn = true; swPick(e.clientX); });
 swEl.addEventListener('pointermove', e => { if (swOn) swPick(e.clientX); });
 const swEnd = () => { if (!swOn) return; swOn = false; snapHue(); maybeSignal(); };
@@ -352,40 +435,46 @@ function selectTool(i) {
   updatePicker(); dirty();
 }
 $('#tools').addEventListener('pointerdown', e => { const b = e.target.closest('.tb'); if (b) { e.preventDefault(); selectTool(+b.dataset.i); } });
-$('#eraser').addEventListener('pointerdown', e => { e.preventDefault(); curList().length = 0; dirty();
-  const p = $('#pencil'); p.classList.remove('poof'); void p.offsetWidth; p.classList.add('poof'); });
+$('#eraser').addEventListener('pointerdown', e => {
+  e.preventDefault(); curList().length = 0; dirty();
+  const p = $('#pencil'); p.classList.remove('poof'); void p.offsetWidth; p.classList.add('poof');
+});
 
 /* ---------- tracé ---------- */
-let cur = null, curFree = false, curScale = 1, lx = 0, ly = 0, down = null, moved = false, exitCand = false;
-function spray(s, x, y) { for (let i = 0; i < 16; i++) { const a = Math.random() * 6.2832, d = s.R * Math.sqrt(Math.random()); s.d.push(x + d * Math.cos(a), y + d * Math.sin(a)); } }
+let cur = null, curPhoto = false, curScale = 1, down = null, moved = false, exitCand = false;
 const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 cv.addEventListener('pointerdown', e => {
   e.preventDefault(); cv.setPointerCapture(e.pointerId);
   const [x, y] = pos(e); down = [x, y]; moved = false; cur = null; exitCand = false;
-  const free = isFree(); curFree = free; curScale = free ? 1 : cs;
-  const fx = free ? x : (x - tx) / cs, fy = free ? y : (y - ty) / cs;
+  const isPhoto = page === 5; curPhoto = isPhoto; curScale = isPhoto ? 1 : cs;
+  const fx = isPhoto ? x : (x - tx) / cs, fy = isPhoto ? y : (y - ty) / cs;
   let t = -1, col;
-  if (free) col = hc(hue);
-  else if (tool === 1) { if (!zoomed || zoomIdx < 0) return; t = zoomIdx; col = hc(FORCED[zoomIdx]); exitCand = hitElem(x, y) !== zoomIdx; }
-  else if (tool === 2) { const k = nearest(FORCED, hue); t = k; col = hc(FORCED[k]); }
-  else col = hc(hue);
+  if (isPhoto) {
+    col = hc(hue);
+  } else if (tool === 1) {
+    if (!zoomed || zoomIdx < 0) return;
+    t = zoomIdx; col = hc(FORCED[zoomIdx]); exitCand = hitElem(x, y) !== zoomIdx;
+  } else if (tool === 2) {
+    const k = nearest(FORCED, hue); t = k; col = hc(FORCED[k]);
+  } else {
+    // Outils 0 (Crayon), 3 (Craie) et 4 (Spray -> pinceau classique sur l'image)
+    col = hc(hue);
+  }
   const sz = cfg.sizes[tool] / curScale;
-  const s = { t, col, w: sz, a: tool === 3 ? .8 : 1, k: tool === 4 ? 'spray' : 'line', d: [], R: sz };
-  if (tool === 4) { s.w = 3.5; s.R = cfg.sizes[4]; spray(s, fx, fy); } else s.d.push(fx, fy);
-  curList().push(s); cur = s; lx = fx; ly = fy; dirty();
+  const s = { t, col, w: sz, a: tool === 3 ? .8 : 1, k: 'line', d: [fx, fy] };
+  curList().push(s); cur = s; dirty();
 });
 cv.addEventListener('pointermove', e => {
   if (!down) return; const [x, y] = pos(e);
   if (Math.hypot(x - down[0], y - down[1]) > 10) moved = true;
   if (!cur) return;
-  const fx = curFree ? x : (x - tx) / cs, fy = curFree ? y : (y - ty) / cs;
-  if (cur.k === 'spray') { const n = Math.min(40, Math.max(1, Math.ceil(Math.hypot(fx - lx, fy - ly) / 8))); for (let k = 1; k <= n; k++) spray(cur, lx + (fx - lx) * k / n, ly + (fy - ly) * k / n); }
-  else cur.d.push(fx, fy);
-  lx = fx; ly = fy; dirty();
+  const fx = curPhoto ? x : (x - tx) / cs, fy = curPhoto ? y : (y - ty) / cs;
+  cur.d.push(fx, fy);
+  dirty();
 });
 const endDraw = e => {
   if (!down) return;
-  if (e.type === 'pointerup' && !moved && !isFree() && tool === 1) {
+  if (e.type === 'pointerup' && !moved && page !== 5 && tool === 1) {
     if (!zoomed) { const k = hitElem(down[0], down[1]); if (k >= 0) zoomTo(k); } else if (exitCand) unzoom();
   }
   down = null; cur = null;
@@ -420,19 +509,19 @@ function thumb(c, i) {
 let titleTaps = 0;
 function openSettings() {
   const m = $('#modal'); titleTaps = 0;
-  m.innerHTML = `<h1 id="ttl">Réglages</h1><div class="sub">Version 1.4</div>
+  m.innerHTML = `<h1 id="ttl">Réglages</h1><div class="sub">Version 1.5</div>
   <h2>Dessin à colorier</h2><div id="thumbs">${PAGES.map((n, i) => `<div class="th ${i === page ? 'cur' : ''}" data-p="${i}"><canvas></canvas>${i === 5 ? 'Photo…' : n}</div>`).join('')}</div>
   <h2>Design global</h2>${THEMES.map((n, i) => `<label><input type="radio" name="th" value="${i}" ${cfg.theme === i ? 'checked' : ''}>${n}</label>`).join('')}
   <h2>Taille des outils</h2>${TOOLS.map((n, i) => `<div>${n} : <span id="sv${i}">${cfg.sizes[i]}</span><input type="range" data-s="${i}" min="${SMIN[i]}" max="${SMAX[i]}" value="${cfg.sizes[i]}"></div>`).join('')}
   <h2>Choix des couleurs par outil</h2><div class="sub">Décoché = arc-en-ciel · Coché = 5 boutons de couleur</div>
   ${TOOLS.map((n, i) => `<label><input type="checkbox" data-b="${i}" ${cfg.buttons[i] ? 'checked' : ''}>${n} : boutons de couleur</label>`).join('')}
   <div id="secret" style="display:none">
-  <h2>Connexion au téléphone récepteur</h2>
-  <div class="sub">Le téléphone récepteur vibre quand une couleur est choisie : Rouge 1 court · Jaune 2 courts · Vert 3 courts · Bleu 1 long · Violet 2 longs.</div>
-  ${TOOLS.map((n, i) => `<label><input type="checkbox" data-g="${i}" ${cfg.signal[i] ? 'checked' : ''}>${n} : envoyer la couleur choisie</label>`).join('')}
-  <div class="sub" style="margin-top:10px">Code de connexion</div><input type="text" id="code" value="${conn ? conn.code : ''}" autocapitalize="characters" autocomplete="off">
+  <h2>Flash & Connexion récepteur</h2>
+  <div class="sub">Le flash s'allume quand une couleur est choisie : Rouge 1 court · Jaune 2 courts · Vert 3 courts · Bleu 1 long · Violet 2 longs.</div>
+  ${TOOLS.map((n, i) => `<label><input type="checkbox" data-g="${i}" ${cfg.signal[i] ? 'checked' : ''}>${n} : déclencher le flash / signal</label>`).join('')}
+  <div class="sub" style="margin-top:10px">Code de connexion (optionnel)</div><input type="text" id="code" value="${conn ? conn.code : ''}" autocapitalize="characters" autocomplete="off">
   <div class="sub" style="margin-top:10px">Serveur</div><input type="text" id="srv" value="${conn ? conn.server : 'https://ntfy.sh'}" autocapitalize="off">
-  <button id="saveConn">Enregistrer</button><div class="sub" style="margin-top:8px">Tester :</div>
+  <button id="saveConn">Enregistrer</button><div class="sub" style="margin-top:8px">Tester le flash :</div>
   ${COL.map((n, i) => `<button class="tst" data-t="${i + 1}">${n}</button>`).join('')}</div>
   <div style="margin-top:28px"><button id="close" style="width:100%">Fermer</button></div>`;
   m.style.display = 'block';
@@ -442,8 +531,10 @@ function openSettings() {
   m.querySelectorAll('input[data-s]').forEach(el => el.oninput = () => { cfg.sizes[+el.dataset.s] = +el.value; $('#sv' + el.dataset.s).textContent = el.value; save(); });
   m.querySelectorAll('input[data-b]').forEach(el => el.onchange = () => { cfg.buttons[+el.dataset.b] = el.checked; save(); updatePicker(); });
   m.querySelectorAll('input[data-g]').forEach(el => el.onchange = () => { cfg.signal[+el.dataset.g] = el.checked; save(); });
-  $('#saveConn').onclick = () => { const c = $('#code').value.trim(), s = $('#srv').value.trim().replace(/\/$/, '') || 'https://ntfy.sh';
-    conn = c ? { code: c, server: s } : null; localStorage.setItem('col_conn', JSON.stringify(conn)); };
+  $('#saveConn').onclick = () => {
+    const c = $('#code').value.trim(), s = $('#srv').value.trim().replace(/\/$/, '') || 'https://ntfy.sh';
+    conn = c ? { code: c, server: s } : null; localStorage.setItem('col_conn', JSON.stringify(conn));
+  };
   m.querySelectorAll('.tst').forEach(el => el.onclick = () => send(+el.dataset.t));
   $('#close').onclick = () => { m.style.display = 'none'; };
   $('#ttl').onclick = () => { if (++titleTaps >= 5) $('#secret').style.display = 'block'; };
@@ -452,10 +543,6 @@ function applyTheme() { document.body.dataset.theme = cfg.theme; readTheme(); di
 
 /* ---------- démarrage ---------- */
 applyTheme(); selectTool(0); resize();
-if (!conn) setTimeout(() => { // première utilisation : saisie du code (une seule fois)
-  const c = prompt('Code de connexion (affiché sur le téléphone récepteur) :');
-  if (c && c.trim()) { conn = { code: c.trim().toUpperCase(), server: 'https://ntfy.sh' }; localStorage.setItem('col_conn', JSON.stringify(conn)); }
-}, 600);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
