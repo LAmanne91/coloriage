@@ -48,6 +48,7 @@ body[data-theme="2"] .tb.sel{background:none;outline:2px dashed var(--accent);ou
 #eraser{pointer-events:all;cursor:pointer}
 #pencil.poof{animation:poof .35s}
 @keyframes poof{30%{transform:rotate(-6deg) scale(1.08)}100%{transform:rotate(8deg)}}
+#faintFlash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:15;transition:opacity 80ms linear}
 #modal{position:fixed;inset:0;background:#1e1e20;color:#fff;overflow:auto;display:none;z-index:10;padding:calc(env(safe-area-inset-top) + 40px) 20px 40px;touch-action:pan-y}
 #modal h1{margin:0 0 2px;font-size:26px}
 #modal h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#0a84ff;margin:26px 0 8px}
@@ -85,6 +86,7 @@ body[data-theme="2"] .tb.sel{background:none;outline:2px dashed var(--accent);ou
     </div>
   </div>
 </div>
+<div id="faintFlash"></div>
 <div id="bubble"></div>
 <div id="dot"></div>
 <div id="modal"></div>
@@ -106,8 +108,9 @@ const DEF = { sizes: [12, 20, 34, 26, 30], buttons: [false, false, false, false,
 let cfg = Object.assign({}, DEF, JSON.parse(localStorage.getItem('col_cfg') || '{}'));
 const save = () => localStorage.setItem('col_cfg', JSON.stringify(cfg));
 
-/* ---------- gestion du flash LED (torche) ---------- */
-let torchTrack = null, flashRunId = 0;
+/* ---------- flash LED au minimum + secours discret iPhone ---------- */
+let torchTrack = null, minTorchLevel = null, flashRunId = 0;
+const faintFlash = $('#faintFlash');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function getTorchTrack() {
@@ -123,6 +126,11 @@ async function getTorchTrack() {
       track.stop();
       return null;
     }
+    if (caps.torchLevel && typeof caps.torchLevel.min === 'number') {
+      minTorchLevel = caps.torchLevel.min;
+    } else {
+      minTorchLevel = null;
+    }
     torchTrack = track;
     return torchTrack;
   } catch (_) {
@@ -130,14 +138,33 @@ async function getTorchTrack() {
   }
 }
 
+function setFaintScreen(on) {
+  // À peine visible (6% d'opacité) quand la torche matérielle n'est pas disponible sur iPhone/Web
+  faintFlash.style.opacity = on ? '0.06' : '0';
+}
+
 async function setTorch(on) {
   const track = await getTorchTrack();
-  if (!track) return false;
+  if (!track) {
+    setFaintScreen(on);
+    return false;
+  }
   try {
-    await track.applyConstraints({ advanced: [{ torch: on }] });
+    const adv = { torch: on };
+    if (on && minTorchLevel !== null) {
+      adv.torchLevel = minTorchLevel;
+    }
+    await track.applyConstraints({ advanced: [adv] });
     return true;
   } catch (_) {
-    return false;
+    // Repli : tentative sans torchLevel puis halo à peine visible si refusé (ex. iOS Safari)
+    try {
+      await track.applyConstraints({ advanced: [{ torch: on }] });
+      return true;
+    } catch (__) {
+      setFaintScreen(on);
+      return false;
+    }
   }
 }
 
@@ -157,8 +184,7 @@ async function flashCode(k) {
   await setTorch(false);
   for (let i = 0; i < seq.length; i++) {
     if (id !== flashRunId) return;
-    const ok = await setTorch(true);
-    if (!ok) break;
+    await setTorch(true);
     await sleep(seq[i]);
     if (id !== flashRunId) { await setTorch(false); return; }
     await setTorch(false);
@@ -178,10 +204,8 @@ let conn = JSON.parse(localStorage.getItem('col_conn') || 'null');
 })();
 
 function send(k) { // k = 1..5 : Rouge, Jaune, Vert, Bleu, Violet
-  // 1. Allumage du flash selon le code couleur
   flashCode(k);
 
-  // 2. Envoi réseau optionnel si un code est configuré
   if (!conn || !conn.code) return;
   fetch(conn.server + '/col-' + conn.code, { method: 'POST', body: 'c' + k, keepalive: true })
     .then(r => { $('#dot').style.background = r.ok ? 'transparent' : '#f33'; })
@@ -457,7 +481,6 @@ cv.addEventListener('pointerdown', e => {
   } else if (tool === 2) {
     const k = nearest(FORCED, hue); t = k; col = hc(FORCED[k]);
   } else {
-    // Outils 0 (Crayon), 3 (Craie) et 4 (Spray -> pinceau classique sur l'image)
     col = hc(hue);
   }
   const sz = cfg.sizes[tool] / curScale;
@@ -509,15 +532,15 @@ function thumb(c, i) {
 let titleTaps = 0;
 function openSettings() {
   const m = $('#modal'); titleTaps = 0;
-  m.innerHTML = `<h1 id="ttl">Réglages</h1><div class="sub">Version 1.5</div>
+  m.innerHTML = `<h1 id="ttl">Réglages</h1><div class="sub">Version 1.6</div>
   <h2>Dessin à colorier</h2><div id="thumbs">${PAGES.map((n, i) => `<div class="th ${i === page ? 'cur' : ''}" data-p="${i}"><canvas></canvas>${i === 5 ? 'Photo…' : n}</div>`).join('')}</div>
   <h2>Design global</h2>${THEMES.map((n, i) => `<label><input type="radio" name="th" value="${i}" ${cfg.theme === i ? 'checked' : ''}>${n}</label>`).join('')}
   <h2>Taille des outils</h2>${TOOLS.map((n, i) => `<div>${n} : <span id="sv${i}">${cfg.sizes[i]}</span><input type="range" data-s="${i}" min="${SMIN[i]}" max="${SMAX[i]}" value="${cfg.sizes[i]}"></div>`).join('')}
   <h2>Choix des couleurs par outil</h2><div class="sub">Décoché = arc-en-ciel · Coché = 5 boutons de couleur</div>
   ${TOOLS.map((n, i) => `<label><input type="checkbox" data-b="${i}" ${cfg.buttons[i] ? 'checked' : ''}>${n} : boutons de couleur</label>`).join('')}
   <div id="secret" style="display:none">
-  <h2>Flash & Connexion récepteur</h2>
-  <div class="sub">Le flash s'allume quand une couleur est choisie : Rouge 1 court · Jaune 2 courts · Vert 3 courts · Bleu 1 long · Violet 2 longs.</div>
+  <h2>Flash minimum & Connexion récepteur</h2>
+  <div class="sub">Flash au minimum : Rouge 1 court · Jaune 2 courts · Vert 3 courts · Bleu 1 long · Violet 2 longs.</div>
   ${TOOLS.map((n, i) => `<label><input type="checkbox" data-g="${i}" ${cfg.signal[i] ? 'checked' : ''}>${n} : déclencher le flash / signal</label>`).join('')}
   <div class="sub" style="margin-top:10px">Code de connexion (optionnel)</div><input type="text" id="code" value="${conn ? conn.code : ''}" autocapitalize="characters" autocomplete="off">
   <div class="sub" style="margin-top:10px">Serveur</div><input type="text" id="srv" value="${conn ? conn.server : 'https://ntfy.sh'}" autocapitalize="off">
