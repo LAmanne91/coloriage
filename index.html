@@ -128,8 +128,10 @@
 
   <!-- ======================================================================
        VUE 1 : INTERFACE SPECTATEUR — "Atelier Figurine" (100% INNOCENTE)
+       Aucune mention de magie, de réception, de vibration ni de session.
        ====================================================================== -->
   <div id="spectatorView" class="hidden w-full max-w-md min-h-screen flex flex-col justify-between px-4 safe-top safe-bottom">
+    <!-- En-tête ludique -->
     <header class="text-center pt-2 pb-3">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 border border-amber-200 text-amber-800 text-xs font-semibold mb-1.5">
         <span>🎨</span>
@@ -139,24 +141,32 @@
       <p class="text-xs text-zinc-500 mt-0.5">Choisis une couleur puis touche les vêtements pour les colorier !</p>
     </header>
 
+    <!-- Zone centrale : Figurine LEGO à colorier -->
     <main class="flex-1 flex flex-col items-center justify-center gap-4">
       <div class="w-full rounded-3xl bg-white p-4 shadow-xl shadow-zinc-200/70 border border-zinc-200/80 flex items-center justify-center relative">
         <svg id="spectatorSvg" viewBox="0 0 260 360" class="w-full max-w-[250px] h-auto" xmlns="http://www.w3.org/2000/svg">
+          <!-- Casquette -->
           <g class="zone-group">
             <path data-zone="Casquette" class="lego-zone" fill="#e4e4e7" stroke="#27272a" stroke-width="3" stroke-linejoin="round"
               d="M92 64 C92 34, 168 34, 168 64 L168 72 L92 72 Z" />
             <path data-zone="Casquette" class="lego-zone" fill="#e4e4e7" stroke="#27272a" stroke-width="3" stroke-linejoin="round"
               d="M84 68 L176 68 L184 78 C154 83, 106 83, 76 78 Z" />
           </g>
+
+          <!-- Tête LEGO jaune classique (neutre) -->
           <rect x="98" y="79" width="64" height="50" rx="12" fill="#facc15" stroke="#27272a" stroke-width="3" />
           <rect x="114" y="129" width="32" height="9" fill="#facc15" stroke="#27272a" stroke-width="2.5" />
           <circle cx="117" cy="102" r="3.5" fill="#27272a" />
           <circle cx="143" cy="102" r="3.5" fill="#27272a" />
           <path d="M115 113 Q130 123 145 113" fill="none" stroke="#27272a" stroke-width="3" stroke-linecap="round" />
+
+          <!-- Mains LEGO (neutres) -->
           <path d="M62 204 C56 204, 54 218, 60 223 L66 218 C62 214, 63 209, 68 209 C73 209, 74 214, 70 218 L76 223 C82 218, 80 204, 74 204 Z"
             fill="#facc15" stroke="#27272a" stroke-width="2.5" stroke-linejoin="round" />
           <path d="M186 204 C180 204, 178 218, 184 223 L190 218 C186 214, 187 209, 192 209 C197 209, 198 214, 194 218 L200 223 C206 218, 204 204, 198 204 Z"
             fill="#facc15" stroke="#27272a" stroke-width="2.5" stroke-linejoin="round" />
+
+          <!-- T-shirt (torse + manches/bras) -->
           <g class="zone-group">
             <path data-zone="T-shirt" class="lego-zone" fill="#e4e4e7" stroke="#27272a" stroke-width="3" stroke-linejoin="round"
               d="M84 142 L68 148 L56 202 L80 202 L88 164 Z" />
@@ -166,15 +176,21 @@
               d="M90 138 L170 138 L180 218 L80 218 Z" />
             <path d="M114 138 Q130 150 146 138" fill="none" stroke="#27272a" stroke-width="2.5" stroke-linecap="round" pointer-events="none" />
           </g>
+
+          <!-- Pantalon (hanches + jambes) -->
           <g class="zone-group">
             <rect data-zone="Pantalon" class="lego-zone" fill="#e4e4e7" stroke="#27272a" stroke-width="3" x="84" y="218" width="92" height="18" rx="2" />
             <rect data-zone="Pantalon" class="lego-zone" fill="#e4e4e7" stroke="#27272a" stroke-width="3" x="84" y="236" width="42" height="58" rx="2" />
             <rect data-zone="Pantalon" class="lego-zone" fill="#e4e4e7" stroke="#27272a" stroke-width="3" x="134" y="236" width="42" height="58" rx="2" />
           </g>
+
+          <!-- Chaussettes -->
           <g class="zone-group">
             <rect data-zone="Chaussettes" class="lego-zone" fill="#e4e4e7" stroke="#27272a" stroke-width="3" x="84" y="294" width="42" height="20" rx="1" />
             <rect data-zone="Chaussettes" class="lego-zone" fill="#e4e4e7" stroke="#27272a" stroke-width="3" x="134" y="294" width="42" height="20" rx="1" />
           </g>
+
+          <!-- Chaussures -->
           <g class="zone-group">
             <rect data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#27272a" stroke-width="3" rx="3" x="81" y="314" width="48" height="20" />
             <rect data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#27272a" stroke-width="3" rx="3" x="131" y="314" width="48" height="20" />
@@ -182,18 +198,22 @@
         </svg>
       </div>
 
+      <!-- Palette des 6 couleurs -->
       <div class="w-full rounded-3xl bg-white p-4 shadow-lg shadow-zinc-200/60 border border-zinc-200/80">
         <div class="flex items-center justify-between mb-2.5 px-1">
           <span class="text-xs font-semibold text-zinc-600">Mes couleurs</span>
           <span class="text-xs text-zinc-500">Couleur choisie : <strong id="specActiveColorName" class="text-zinc-900">Rouge</strong></span>
         </div>
-        <div id="spectatorPalette" class="grid grid-cols-6 gap-2"></div>
+        <div id="spectatorPalette" class="grid grid-cols-6 gap-2">
+          <!-- Injecté par JavaScript -->
+        </div>
         <p id="specFeedback" class="text-center text-xs font-medium text-zinc-500 mt-3 min-h-[16px]">
           Touche la casquette, le t-shirt, le pantalon…
         </p>
       </div>
     </main>
 
+    <!-- Pied de page innocent -->
     <footer class="pt-3 pb-1 flex items-center justify-center">
       <button id="btnSpecReset" class="px-5 py-2.5 rounded-2xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold shadow-md transition active:scale-95">
         Recommencer
@@ -205,6 +225,7 @@
        VUE 2 : INTERFACE MAGICIEN — "Color Match Studio"
        ====================================================================== -->
   <div id="magicianView" class="hidden w-full max-w-2xl min-h-screen flex flex-col px-3 sm:px-5 safe-top safe-bottom">
+    <!-- Barre de statut iOS discrète -->
     <header class="w-full flex items-center justify-between py-2 px-1 text-xs text-zinc-400">
       <div class="flex items-center gap-2">
         <span id="magClock" class="font-semibold text-zinc-100">21:42</span>
@@ -213,15 +234,19 @@
           EN LIGNE
         </span>
       </div>
+
+      <!-- Dynamic Island simulée -->
       <div id="dynamicIsland" class="flex items-center justify-center gap-1.5 px-3 py-1 rounded-full bg-black border border-white/10 shadow-lg min-w-[115px] transition-all duration-300">
         <span id="islandDot" class="w-2 h-2 rounded-full bg-zinc-600 transition-colors duration-300"></span>
         <span id="islandText" class="text-[10px] font-medium text-zinc-300 truncate max-w-[130px]">En attente</span>
       </div>
+
       <button id="btnNewRoomTop" title="Nouvelle session" class="text-[11px] font-medium text-blue-400 hover:text-blue-300 px-2 py-1 rounded-lg hover:bg-blue-500/10 transition">
         Nouveau
       </button>
     </header>
 
+    <!-- Titre + Bouton Camouflage -->
     <div class="flex items-center justify-between mt-1 mb-3 px-1">
       <div>
         <h1 class="text-lg font-bold tracking-tight text-white">Color Match Studio</h1>
@@ -237,7 +262,9 @@
       </button>
     </div>
 
+    <!-- Grille principale Magicien -->
     <main class="flex-1 flex flex-col gap-3">
+      <!-- Carte 1 : Dernier signal reçu + Vibration -->
       <section id="signalCard" class="ios-glass rounded-3xl p-4 shadow-2xl relative overflow-hidden">
         <div id="signalPulseRing" class="hidden absolute left-7 top-7 w-16 h-16 rounded-full pointer-events-none"></div>
         <div class="flex items-center gap-4">
@@ -258,6 +285,8 @@
             </div>
           </div>
         </div>
+
+        <!-- Alerte détaillée de changement d'avis -->
         <div id="changeAlertBox" class="hidden mt-3 rounded-xl bg-amber-500/10 border border-amber-400/25 px-3 py-2 text-[11px] text-amber-200 flex items-center gap-2">
           <svg class="w-4 h-4 shrink-0 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
@@ -266,7 +295,9 @@
         </div>
       </section>
 
+      <!-- Carte 2 : Mini-aperçu en direct + Historique -->
       <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
+        <!-- Mini Figurine LEGO live -->
         <section class="sm:col-span-2 ios-glass rounded-3xl p-4 flex flex-col items-center justify-between shadow-xl">
           <div class="w-full flex items-center justify-between mb-2">
             <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Aperçu Live</span>
@@ -276,28 +307,748 @@
           </div>
           <div class="w-full rounded-2xl bg-white p-2 flex items-center justify-center shadow-inner">
             <svg id="magMiniSvg" viewBox="0 0 260 360" class="w-full max-w-[130px] h-auto" xmlns="http://www.w3.org/2000/svg">
+              <!-- Casquette -->
               <path data-mini-zone="Casquette" fill="#e4e4e7" stroke="#27272a" stroke-width="4" stroke-linejoin="round"
                 d="M92 64 C92 34, 168 34, 168 64 L168 72 L92 72 Z" />
               <path data-mini-zone="Casquette" fill="#e4e4e7" stroke="#27272a" stroke-width="4" stroke-linejoin="round"
                 d="M84 68 L176 68 L184 78 C154 83, 106 83, 76 78 Z" />
+              <!-- Tête -->
               <rect x="98" y="79" width="64" height="50" rx="12" fill="#facc15" stroke="#27272a" stroke-width="4" />
               <rect x="114" y="129" width="32" height="9" fill="#facc15" stroke="#27272a" stroke-width="3" />
               <circle cx="117" cy="102" r="3.5" fill="#27272a" />
               <circle cx="143" cy="102" r="3.5" fill="#27272a" />
               <path d="M115 113 Q130 123 145 113" fill="none" stroke="#27272a" stroke-width="3" stroke-linecap="round" />
+              <!-- T-shirt -->
               <path data-mini-zone="T-shirt" fill="#e4e4e7" stroke="#27272a" stroke-width="4" stroke-linejoin="round"
                 d="M84 142 L68 148 L56 202 L80 202 L88 164 Z" />
               <path data-mini-zone="T-shirt" fill="#e4e4e7" stroke="#27272a" stroke-width="4" stroke-linejoin="round"
                 d="M176 142 L192 148 L204 202 L180 202 L172 164 Z" />
               <path data-mini-zone="T-shirt" fill="#e4e4e7" stroke="#27272a" stroke-width="4" stroke-linejoin="round"
                 d="M90 138 L170 138 L180 218 L80 218 Z" />
+              <!-- Pantalon -->
               <rect data-mini-zone="Pantalon" fill="#e4e4e7" stroke="#27272a" stroke-width="4" x="84" y="218" width="92" height="18" rx="2" />
               <rect data-mini-zone="Pantalon" fill="#e4e4e7" stroke="#27272a" stroke-width="4" x="84" y="236" width="42" height="58" rx="2" />
               <rect data-mini-zone="Pantalon" fill="#e4e4e7" stroke="#27272a" stroke-width="4" x="134" y="236" width="42" height="58" rx="2" />
+              <!-- Chaussettes -->
               <rect data-mini-zone="Chaussettes" fill="#e4e4e7" stroke="#27272a" stroke-width="4" x="84" y="294" width="42" height="20" rx="1" />
               <rect data-mini-zone="Chaussettes" fill="#e4e4e7" stroke="#27272a" stroke-width="4" x="134" y="294" width="42" height="20" rx="1" />
+              <!-- Chaussures -->
               <rect data-mini-zone="Chaussures" fill="#e4e4e7" stroke="#27272a" stroke-width="4" rx="3" x="81" y="314" width="48" height="20" />
               <rect data-mini-zone="Chaussures" fill="#e4e4e7" stroke="#27272a" stroke-width="4" rx="3" x="131" y="314" width="48" height="20" />
             </svg>
           </div>
-          <button id="btnTestVib" class="w-full mt-2.5 py
+          <button id="btnTestVib" class="w-full mt-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-medium text-zinc-200 transition active:scale-95">
+            Tester la vibration
+          </button>
+        </section>
+
+        <!-- Journal chronologique -->
+        <section class="sm:col-span-3 ios-glass rounded-3xl p-4 flex flex-col shadow-xl min-h-[220px]">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+              Historique (<span id="historyCount">0</span>)
+            </span>
+            <span class="text-[10px] text-zinc-500">Temps réel</span>
+          </div>
+          <div id="historyList" class="space-y-1.5 max-h-56 overflow-y-auto pr-1 flex-1">
+            <div class="text-xs text-zinc-500 italic text-center py-8 border border-dashed border-white/10 rounded-xl">
+              Les actions du spectateur apparaîtront ici…
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Carte 3 : Lien Spectateur dédié + QR Code scannable -->
+      <section class="ios-glass rounded-3xl p-4 shadow-xl">
+        <div class="flex flex-col sm:flex-row items-center gap-4">
+          <!-- QR Code sur Canvas -->
+          <div class="bg-white p-2.5 rounded-2xl shadow-lg shrink-0 flex flex-col items-center">
+            <canvas id="qrCanvas" width="128" height="128" class="w-28 h-28 sm:w-32 sm:h-32"></canvas>
+            <span class="text-[9px] font-semibold text-zinc-500 mt-1">Scanner pour ouvrir</span>
+          </div>
+
+          <!-- Lien & Actions -->
+          <div class="flex-1 w-full min-w-0">
+            <h2 class="text-sm font-semibold text-white">Lien Spectateur dédié</h2>
+            <p class="text-[11px] text-zinc-400 mt-0.5">
+              Le spectateur voit uniquement <strong class="text-zinc-200">Atelier Figurine</strong>, sans aucun indice de truquage.
+            </p>
+            <div class="mt-2.5 flex items-center gap-2">
+              <input id="spectatorUrlInput" type="text" readonly
+                class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-black/50 border border-white/10 text-[11px] font-mono text-zinc-300 focus:outline-none" />
+              <button id="btnCopyLink" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shrink-0 transition active:scale-95">
+                Copier
+              </button>
+            </div>
+            <div id="copyFeedback" class="hidden text-[10px] text-emerald-400 mt-1 font-medium">
+              Lien copié dans le presse-papiers !
+            </div>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <a id="btnOpenTest" target="_blank" rel="noopener"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-[11px] font-medium text-white transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+                Ouvrir un onglet test
+              </a>
+              <button id="btnNewRoom"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-medium text-zinc-300 transition">
+                Nouvelle session
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="mt-3 pt-2 text-center text-[10px] text-zinc-500">
+      Synchronisation instantanée entre onglets (BroadcastChannel + localStorage).
+    </footer>
+  </div>
+
+  <!-- ======================================================================
+       OVERLAY : MODE CAMOUFLAGE (Faux écran de verrouillage iPhone)
+       Triple-tap sur l'écran ou bouton discret en bas à droite pour sortir.
+       ====================================================================== -->
+  <div id="camouflageOverlay" class="hidden fixed inset-0 w-screen h-dvh z-[9999] lockscreen-bg flex flex-col items-center justify-between px-6 py-8 text-center select-none touch-none overflow-hidden">
+    <!-- Fausse barre de statut iOS (avec micro-peek secret près du signal/batterie) -->
+    <div class="w-full max-w-md flex items-center justify-between text-[11px] text-zinc-200/90 px-2">
+      <div class="flex items-center gap-1.5">
+        <span class="font-medium">F</span>
+        <!-- Micro-point secret de la couleur -->
+        <span id="stealthDot" class="w-2 h-2 rounded-full bg-zinc-700/70 transition-colors duration-300"></span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <!-- Signal (les barres changent de couleur selon le choix du spectateur) -->
+        <svg id="stealthSignalBars" class="w-4 h-4 text-zinc-200/90 transition-colors duration-300" fill="currentColor" viewBox="0 0 24 24">
+          <rect x="2" y="15" width="3" height="5" rx="1"/>
+          <rect x="7" y="12" width="3" height="8" rx="1"/>
+          <rect x="12" y="8" width="3" height="12" rx="1"/>
+          <rect x="17" y="4" width="3" height="16" rx="1"/>
+        </svg>
+        <!-- Code secret discret intégré comme un pourcentage batterie -->
+        <span id="stealthCode" class="text-[10px] font-mono text-zinc-400/90">84%</span>
+        <!-- Batterie -->
+        <div class="flex items-center gap-0.5">
+          <div class="w-5 h-2.5 rounded-[3px] border border-zinc-300/80 p-[1.5px] flex items-center">
+            <div class="h-full w-4/5 bg-zinc-200 rounded-[1px]"></div>
+          </div>
+          <div class="w-0.5 h-1 bg-zinc-300/80 rounded-r"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Heure et Date iOS -->
+    <div class="mb-auto mt-14">
+      <div id="lockDate" class="text-base font-medium text-zinc-300/90 mb-1">Jeudi 17 décembre</div>
+      <div id="lockTime" class="text-7xl sm:text-8xl font-light tracking-tight text-white leading-none">21:42</div>
+    </div>
+
+    <!-- Bas d'écran : icônes factices + barre home + sortie discrète -->
+    <div class="w-full max-w-md flex flex-col items-center gap-5 pb-1">
+      <div class="w-full flex items-center justify-between px-6">
+        <div class="w-11 h-11 rounded-full bg-white/10 backdrop-blur flex items-center justify-center text-white/80">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" />
+          </svg>
+        </div>
+        <button id="btnCornerUnlock" title="Sortir du camouflage" class="w-11 h-11 rounded-full bg-white/10 backdrop-blur flex items-center justify-center text-white/80">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+            <circle cx="12" cy="13" r="3" />
+          </svg>
+        </button>
+      </div>
+      <div class="w-36 h-1 rounded-full bg-white/50"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION DES 6 COULEURS CLASSIQUES COLOR MATCH
+    // =========================================================================
+    const COLORS = [
+      { id: 'rouge',  name: 'Rouge',  hex: '#ef4444', code: 'R1', vibrate: [120],                vibLabel: '1 courte' },
+      { id: 'bleu',   name: 'Bleu',   hex: '#3b82f6', code: 'B2', vibrate: [90, 80, 90],         vibLabel: '2 courtes' },
+      { id: 'vert',   name: 'Vert',   hex: '#22c55e', code: 'V3', vibrate: [80, 70, 80, 70, 80], vibLabel: '3 courtes' },
+      { id: 'jaune',  name: 'Jaune',  hex: '#eab308', code: 'J4', vibrate: [260],                vibLabel: '1 longue' },
+      { id: 'violet', name: 'Violet', hex: '#a855f7', code: 'P5', vibrate: [240, 90, 90],        vibLabel: '1 longue + 1 courte' },
+      { id: 'noir',   name: 'Noir',   hex: '#18181b', code: 'N6', vibrate: [240, 90, 240],       vibLabel: '2 longues' }
+    ];
+
+    // Lecture des paramètres d'URL (?role=spectator&room=XXXX ou ?role=magician&room=XXXX)
+    let ROLE = 'magician';
+    let ROOM_ID = '';
+    try {
+      const params = new URLSearchParams(window.location.search || '');
+      ROLE = params.get('role') === 'spectator' ? 'spectator' : 'magician';
+      ROOM_ID = (params.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    } catch (err) {
+      ROLE = 'magician';
+      ROOM_ID = '';
+    }
+
+    function generateRoomId() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let id = '';
+      for (let i = 0; i < 4; i++) {
+        id += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return id;
+    }
+
+    if (!ROOM_ID) {
+      ROOM_ID = generateRoomId();
+      if (ROLE === 'magician' && window.location.protocol !== 'blob:' && window.location.protocol !== 'about:') {
+        try {
+          const newUrl = new URL(window.location.href);
+          newUrl.searchParams.set('role', 'magician');
+          newUrl.searchParams.set('room', ROOM_ID);
+          window.history.replaceState({}, '', newUrl.toString());
+        } catch (err) {
+          console.warn('Impossible de mettre à jour l’URL :', err);
+        }
+      }
+    }
+
+    const STORAGE_KEY = `colormatch_room_${ROOM_ID}`;
+    const CHANNEL_NAME = `colormatch_channel_${ROOM_ID}`;
+    let broadcast = null;
+
+    // État partagé de la salle
+    let state = {
+      activeColor: 'rouge',
+      zones: {},    // { Casquette: 'rouge', T-shirt: 'bleu', ... }
+      history: []   // [{ colorId, zone, action: 'select'|'paint', timestamp, isChange, prevColor }]
+    };
+
+    function getColor(id) {
+      return COLORS.find(c => c.id === id);
+    }
+
+    function formatTime(ts) {
+      return new Date(ts).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    // =========================================================================
+    // SYNCHRONISATION TEMPS RÉEL (BroadcastChannel + localStorage)
+    // =========================================================================
+    function initSync() {
+      try {
+        if ('BroadcastChannel' in window) {
+          broadcast = new BroadcastChannel(CHANNEL_NAME);
+          broadcast.onmessage = (event) => onRemoteMessage(event.data);
+        }
+      } catch (err) {
+        console.warn('BroadcastChannel indisponible :', err);
+      }
+
+      window.addEventListener('storage', (event) => {
+        if (event.key === STORAGE_KEY && event.newValue) {
+          try {
+            const parsed = JSON.parse(event.newValue);
+            if (parsed) {
+              state.zones = parsed.zones || {};
+              state.history = Array.isArray(parsed.history) ? parsed.history : [];
+              if (ROLE === 'magician') {
+                renderMagician();
+                const last = state.history[state.history.length - 1];
+                if (last) {
+                  const col = getColor(last.colorId);
+                  if (col) triggerHapticFeedback(col, last.isChange, last.zone);
+                }
+              } else {
+                applyZonesToSpectatorSvg();
+              }
+            }
+          } catch (err) {
+            console.error(err);
+          }
+        }
+      });
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          zones: state.zones,
+          history: state.history
+        }));
+      } catch (err) {
+        console.warn('localStorage indisponible :', err);
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.zones = parsed.zones || {};
+          state.history = Array.isArray(parsed.history) ? parsed.history : [];
+        }
+      } catch (err) {
+        console.warn('Impossible de lire localStorage :', err);
+      }
+    }
+
+    function emitEvent(entry) {
+      state.history.push(entry);
+      persistState();
+      if (broadcast) {
+        broadcast.postMessage({ type: 'UPDATE', entry, zones: state.zones });
+      }
+    }
+
+    function emitReset() {
+      state.zones = {};
+      state.history = [];
+      persistState();
+      if (broadcast) {
+        broadcast.postMessage({ type: 'RESET' });
+      }
+    }
+
+    function onRemoteMessage(data) {
+      if (!data) return;
+      if (data.type === 'UPDATE' && data.entry) {
+        state.zones = data.zones || state.zones;
+        state.history.push(data.entry);
+        persistState();
+        if (ROLE === 'magician') {
+          renderMagician();
+          const col = getColor(data.entry.colorId);
+          if (col) triggerHapticFeedback(col, data.entry.isChange, data.entry.zone);
+        } else {
+          applyZonesToSpectatorSvg();
+        }
+      } else if (data.type === 'RESET') {
+        state.zones = {};
+        state.history = [];
+        persistState();
+        if (ROLE === 'magician') {
+          renderMagician();
+        } else {
+          applyZonesToSpectatorSvg();
+        }
+      }
+    }
+
+    // =========================================================================
+    // LOGIQUE VUE SPECTATEUR ("Atelier Figurine")
+    // =========================================================================
+    function initSpectatorView() {
+      document.title = 'Atelier Figurine';
+      document.body.className = 'mode-spectator min-h-screen flex flex-col items-center antialiased';
+      document.getElementById('spectatorView').classList.remove('hidden');
+
+      renderSpectatorPalette();
+      applyZonesToSpectatorSvg();
+
+      document.querySelectorAll('#spectatorSvg [data-zone]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const zoneName = el.getAttribute('data-zone');
+          const c = getColor(state.activeColor);
+          if (!zoneName || !c) return;
+
+          const prevColorId = state.zones[zoneName] || null;
+          const isChange = prevColorId !== null && prevColorId !== state.activeColor;
+
+          state.zones[zoneName] = state.activeColor;
+          applyZonesToSpectatorSvg();
+
+          // Petite animation ludique de pop
+          document.querySelectorAll(`#spectatorSvg [data-zone="${zoneName}"]`).forEach((part) => {
+            part.classList.remove('paint-pop');
+            void part.offsetWidth;
+            part.classList.add('paint-pop');
+          });
+
+          document.getElementById('specFeedback').textContent = `Bravo ! ${zoneName} colorié en ${c.name}.`;
+
+          emitEvent({
+            colorId: state.activeColor,
+            zone: zoneName,
+            action: 'paint',
+            timestamp: Date.now(),
+            isChange,
+            prevColor: prevColorId
+          });
+        });
+      });
+
+      document.getElementById('btnSpecReset').addEventListener('click', () => {
+        emitReset();
+        applyZonesToSpectatorSvg();
+        document.getElementById('specFeedback').textContent = 'Tout effacé ! Tu peux recommencer.';
+      });
+    }
+
+    function renderSpectatorPalette() {
+      const container = document.getElementById('spectatorPalette');
+      container.innerHTML = '';
+
+      COLORS.forEach((c) => {
+        const isActive = state.activeColor === c.id;
+        const btn = document.createElement('button');
+        btn.title = c.name;
+        btn.className = `h-12 rounded-2xl border-2 transition-all duration-150 flex items-center justify-center active:scale-95 shadow-sm ${
+          isActive
+            ? 'border-zinc-900 scale-105 ring-2 ring-zinc-900/25'
+            : 'border-zinc-200 hover:border-zinc-400'
+        }`;
+        btn.style.backgroundColor = c.hex;
+        btn.innerHTML = isActive
+          ? `<span class="w-2.5 h-2.5 rounded-full ${c.id === 'jaune' ? 'bg-zinc-900' : 'bg-white'} shadow"></span>`
+          : '';
+        btn.addEventListener('click', () => {
+          state.activeColor = c.id;
+          renderSpectatorPalette();
+          document.getElementById('specFeedback').textContent = `Feutre ${c.name} sélectionné !`;
+          emitEvent({
+            colorId: c.id,
+            zone: 'Feutre choisi',
+            action: 'select',
+            timestamp: Date.now(),
+            isChange: false,
+            prevColor: null
+          });
+        });
+        container.appendChild(btn);
+      });
+
+      const active = getColor(state.activeColor);
+      if (active) {
+        document.getElementById('specActiveColorName').textContent = active.name;
+      }
+    }
+
+    function applyZonesToSpectatorSvg() {
+      document.querySelectorAll('#spectatorSvg [data-zone]').forEach((el) => {
+        const zone = el.getAttribute('data-zone');
+        const col = state.zones[zone] ? getColor(state.zones[zone]) : null;
+        el.setAttribute('fill', col ? col.hex : '#e4e4e7');
+      });
+    }
+
+    // =========================================================================
+    // LOGIQUE VUE MAGICIEN ("Color Match Studio")
+    // =========================================================================
+    function buildSpectatorUrl(roomId) {
+      try {
+        if (window.location.protocol === 'blob:' || window.location.protocol === 'about:') {
+          // En mode preview blob, on construit une URL relative propre
+          return `${window.location.pathname || 'index.html'}?role=spectator&room=${roomId}`;
+        }
+        const url = new URL(window.location.href);
+        url.searchParams.set('role', 'spectator');
+        url.searchParams.set('room', roomId);
+        return url.toString();
+      } catch (err) {
+        return `?role=spectator&room=${roomId}`;
+      }
+    }
+
+    function initMagicianView() {
+      document.title = 'Color Match Studio';
+      document.body.className = 'mode-magician min-h-screen flex flex-col items-center antialiased';
+      document.getElementById('magicianView').classList.remove('hidden');
+
+      updateClock();
+      setInterval(updateClock, 10000);
+      updateRoomUi();
+      renderMagician();
+
+      // Copier le lien spectateur (compatible iframe)
+      document.getElementById('btnCopyLink').addEventListener('click', () => {
+        const input = document.getElementById('spectatorUrlInput');
+        input.select();
+        input.setSelectionRange(0, 99999);
+        try {
+          document.execCommand('copy');
+        } catch (err) {
+          console.warn('Copie impossible', err);
+        }
+        const feedback = document.getElementById('copyFeedback');
+        feedback.classList.remove('hidden');
+        setTimeout(() => feedback.classList.add('hidden'), 2200);
+      });
+
+      // Ouvrir un onglet test (ou basculer en vue spectateur si l'environnement bloque les popups/blob)
+      document.getElementById('btnOpenTest').addEventListener('click', (e) => {
+        if (window.location.protocol === 'blob:' || window.location.protocol === 'about:') {
+          e.preventDefault();
+          document.getElementById('magicianView').classList.add('hidden');
+          initSpectatorView();
+        }
+      });
+
+      // Nouvelle session (nouveau code room)
+      const createNewRoom = () => {
+        const newId = generateRoomId();
+        if (window.location.protocol === 'blob:' || window.location.protocol === 'about:') {
+          ROOM_ID = newId;
+          state.zones = {};
+          state.history = [];
+          updateRoomUi();
+          renderMagician();
+          return;
+        }
+        const newUrl = new URL(window.location.href);
+        newUrl.searchParams.set('role', 'magician');
+        newUrl.searchParams.set('room', newId);
+        window.location.href = newUrl.toString();
+      };
+      document.getElementById('btnNewRoom').addEventListener('click', createNewRoom);
+      document.getElementById('btnNewRoomTop').addEventListener('click', createNewRoom);
+
+      // Reset dessin & historique
+      document.getElementById('btnMagReset').addEventListener('click', () => {
+        emitReset();
+        renderMagician();
+      });
+
+      // Test de vibration manuel
+      document.getElementById('btnTestVib').addEventListener('click', () => {
+        triggerHapticFeedback(COLORS[0], false, 'Test');
+      });
+
+      // Mode Camouflage (Écran de verrouillage iPhone plein écran)
+      const overlay = document.getElementById('camouflageOverlay');
+      const openCamouflage = () => {
+        overlay.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      };
+      const closeCamouflage = () => {
+        overlay.classList.add('hidden');
+        document.body.style.overflow = '';
+      };
+
+      document.getElementById('btnCamouflage').addEventListener('click', openCamouflage);
+
+      // Sortie discrète par triple-tap sur l'écran
+      let tapCount = 0;
+      let tapTimer = null;
+      overlay.addEventListener('click', () => {
+        tapCount += 1;
+        clearTimeout(tapTimer);
+        if (tapCount >= 3) {
+          closeCamouflage();
+          tapCount = 0;
+        } else {
+          tapTimer = setTimeout(() => { tapCount = 0; }, 550);
+        }
+      });
+
+      // Ou bouton discret caméra en bas à droite
+      document.getElementById('btnCornerUnlock').addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeCamouflage();
+      });
+    }
+
+    function updateRoomUi() {
+      document.getElementById('roomCodeDisplay').textContent = ROOM_ID;
+      const specUrl = buildSpectatorUrl(ROOM_ID);
+      document.getElementById('spectatorUrlInput').value = specUrl;
+      document.getElementById('btnOpenTest').href = specUrl;
+
+      // Générer un vrai QR Code scannable avec iPhone
+      try {
+        if (typeof QRious !== 'undefined') {
+          new QRious({
+            element: document.getElementById('qrCanvas'),
+            value: specUrl,
+            size: 160,
+            level: 'M',
+            background: '#ffffff',
+            foreground: '#09090b'
+          });
+        }
+      } catch (err) {
+        console.warn('Erreur QR Code :', err);
+      }
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const hhmm = now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+      const dateStr = now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+      document.getElementById('magClock').textContent = hhmm;
+      document.getElementById('lockTime').textContent = hhmm;
+      document.getElementById('lockDate').textContent = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+    }
+
+    function triggerHapticFeedback(colorObj, isChange, zoneName) {
+      if (navigator.vibrate) {
+        try {
+          navigator.vibrate(isChange ? [80, 50, 80, 50, 180] : colorObj.vibrate);
+        } catch (err) {
+          // Ignore si non supporté
+        }
+      }
+
+      // Dynamic Island
+      document.getElementById('islandDot').style.backgroundColor = colorObj.hex;
+      document.getElementById('islandText').textContent = isChange
+        ? `↻ ${colorObj.name} (${zoneName})`
+        : `${colorObj.code} • ${zoneName}`;
+
+      // Secousse visuelle du panneau signal
+      const card = document.getElementById('signalCard');
+      card.classList.remove('vibrate-active');
+      void card.offsetWidth;
+      card.classList.add('vibrate-active');
+
+      // Onde lumineuse
+      const ring = document.getElementById('signalPulseRing');
+      ring.style.backgroundColor = colorObj.hex;
+      ring.style.opacity = '0.35';
+      ring.classList.remove('hidden', 'signal-ring');
+      void ring.offsetWidth;
+      ring.classList.add('signal-ring');
+
+      // Badge vibration
+      const badge = document.getElementById('vibActiveBadge');
+      badge.classList.remove('hidden');
+      setTimeout(() => badge.classList.add('hidden'), 1200);
+    }
+
+    function renderMagician() {
+      // Mettre à jour le mini aperçu SVG
+      document.querySelectorAll('#magMiniSvg [data-mini-zone]').forEach((el) => {
+        const zone = el.getAttribute('data-mini-zone');
+        const col = state.zones[zone] ? getColor(state.zones[zone]) : null;
+        el.setAttribute('fill', col ? col.hex : '#e4e4e7');
+      });
+
+      const list = document.getElementById('historyList');
+      document.getElementById('historyCount').textContent = String(state.history.length);
+
+      const swatch = document.getElementById('latestSwatch');
+      const title = document.getElementById('latestTitle');
+      const subtitle = document.getElementById('latestSubtitle');
+      const vibText = document.getElementById('latestVibText');
+      const changeBadge = document.getElementById('changeBadge');
+      const changeBox = document.getElementById('changeAlertBox');
+      const stealthDot = document.getElementById('stealthDot');
+      const stealthCode = document.getElementById('stealthCode');
+      const stealthSignalBars = document.getElementById('stealthSignalBars');
+
+      if (state.history.length === 0) {
+        swatch.style.backgroundColor = '#18181b';
+        swatch.style.borderColor = 'rgba(255,255,255,0.15)';
+        swatch.style.boxShadow = 'none';
+        swatch.style.color = '#71717a';
+        swatch.textContent = '—';
+        title.textContent = 'En attente du spectateur…';
+        subtitle.textContent = 'Partagez le lien ou faites scanner le QR Code ci-dessous';
+        vibText.textContent = 'Vibration : —';
+        changeBadge.classList.add('hidden');
+        changeBox.classList.add('hidden');
+        stealthDot.style.backgroundColor = 'rgba(63,63,70,0.7)';
+        stealthCode.textContent = '84%';
+        if (stealthSignalBars) {
+          stealthSignalBars.style.color = '';
+          stealthSignalBars.style.filter = '';
+        }
+        list.innerHTML = `
+          <div class="text-xs text-zinc-500 italic text-center py-8 border border-dashed border-white/10 rounded-xl">
+            Les actions du spectateur apparaîtront ici…
+          </div>
+        `;
+        return;
+      }
+
+      const last = state.history[state.history.length - 1];
+      const c = getColor(last.colorId);
+      if (c) {
+        swatch.style.backgroundColor = c.hex;
+        swatch.style.borderColor = c.id === 'noir' ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.2)';
+        swatch.style.boxShadow = `0 0 24px ${c.id === 'noir' ? 'rgba(255,255,255,0.15)' : c.hex + '55'}`;
+        swatch.style.color = c.id === 'jaune' ? '#18181b' : '#ffffff';
+        swatch.textContent = c.code;
+
+        title.textContent = `${c.name} — ${last.zone}`;
+        subtitle.textContent = `${last.action === 'paint' ? 'Zone coloriée' : 'Feutre sélectionné'} à ${formatTime(last.timestamp)}`;
+        vibText.textContent = `Vibration : ${c.vibLabel}`;
+
+        // Micro-peek secret sur l'écran de verrouillage (pastille + barres réseau + faux pourcentage)
+        stealthDot.style.backgroundColor = c.hex;
+        if (stealthSignalBars) {
+          stealthSignalBars.style.color = c.id === 'noir' ? '#09090b' : c.hex;
+          stealthSignalBars.style.filter = c.id === 'noir'
+            ? 'drop-shadow(0 0 2px rgba(255,255,255,0.85))'
+            : `drop-shadow(0 0 4px ${c.hex}88)`;
+        }
+        const zoneInit = last.action === 'paint' ? last.zone.charAt(0).toUpperCase() : '•';
+        stealthCode.textContent = `${c.code}${zoneInit}`;
+      }
+
+      if (last.isChange) {
+        const prev = getColor(last.prevColor);
+        changeBadge.classList.remove('hidden');
+        changeBox.classList.remove('hidden');
+        document.getElementById('changeAlertText').textContent =
+          `Changement ! ${last.zone} est passé de ${prev ? prev.name : 'autre'} à ${c ? c.name : ''}.`;
+      } else {
+        changeBadge.classList.add('hidden');
+        changeBox.classList.add('hidden');
+      }
+
+      // Historique inversé (plus récent en haut)
+      list.innerHTML = '';
+      [...state.history].reverse().forEach((item, idx) => {
+        const col = getColor(item.colorId);
+        if (!col) return;
+        const num = state.history.length - idx;
+        const row = document.createElement('div');
+        row.className = `flex items-center justify-between px-3 py-2 rounded-xl border ${
+          item.isChange
+            ? 'bg-amber-500/10 border-amber-400/30'
+            : 'bg-white/[0.03] border-white/5'
+        }`;
+        row.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-[10px] font-mono text-zinc-500 w-5">#${num}</span>
+            <span class="w-3 h-3 rounded-full shrink-0 border border-white/25" style="background-color: ${col.hex}"></span>
+            <div class="truncate">
+              <span class="text-xs font-semibold text-white">${col.name}</span>
+              <span class="text-[11px] text-zinc-400 ml-1">${item.zone}</span>
+              ${item.isChange ? '<span class="ml-1 text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">Changement !</span>' : ''}
+            </div>
+          </div>
+          <span class="text-[10px] font-mono text-zinc-500 shrink-0">${formatTime(item.timestamp)}</span>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    // =========================================================================
+    // DÉMARRAGE
+    // =========================================================================
+    // DÉMARRAGE SÉCURISÉ
+    // =========================================================================
+    function bootApp() {
+      try { loadState(); } catch (err) { console.warn(err); }
+      try { initSync(); } catch (err) { console.warn(err); }
+      try {
+        if (ROLE === 'spectator') {
+          initSpectatorView();
+        } else {
+          initMagicianView();
+        }
+      } catch (err) {
+        console.error('Erreur au démarrage :', err);
+        document.getElementById('magicianView').classList.remove('hidden');
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootApp);
+    } else {
+      bootApp();
+    }
+  </script>
+</body>
+</html>
